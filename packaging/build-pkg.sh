@@ -12,7 +12,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VERSION=${1:?versione mancante, es. 1.0.0}
 OUT=${2:-dist}
 MIN_MACOS=13.0
-ID=io.nunzio.insonnia
+ID=it.nunziogianfelice.insonnia
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT

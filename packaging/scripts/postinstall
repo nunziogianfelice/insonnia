@@ -4,7 +4,8 @@
 set -eu
 
 APP=/Applications/Insonnia.app
-LABEL=io.nunzio.insonnia
+LABEL=it.nunziogianfelice.insonnia
+OLD_LABEL=io.nunzio.insonnia
 SUDOERS=/etc/sudoers.d/insonnia
 
 USER_NAME=$(stat -f %Su /dev/console 2>/dev/null || echo "")
@@ -29,6 +30,9 @@ AGENTS="$HOME_DIR/Library/LaunchAgents"
 PLIST="$AGENTS/$LABEL.plist"
 mkdir -p "$AGENTS"
 chown "$USER_NAME" "$AGENTS"
+# Rimuove l'agente con il vecchio identificativo, per non avviare l'app due volte.
+launchctl asuser "$UID_NUM" launchctl bootout "gui/$UID_NUM/$OLD_LABEL" 2>/dev/null || true
+rm -f "$AGENTS/$OLD_LABEL.plist"
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
