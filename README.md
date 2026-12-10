@@ -31,8 +31,8 @@ The permission file is `/etc/sudoers.d/insonnia`. It allows exactly two commands
 ## Uninstall
 
 ```sh
-launchctl bootout gui/$(id -u)/io.nunzio.insonnia
-rm -rf ~/Applications/Insonnia.app ~/Library/LaunchAgents/io.nunzio.insonnia.plist "$HOME/Library/Application Support/Insonnia"
+launchctl bootout gui/$(id -u)/it.nunziogianfelice.insonnia
+rm -rf ~/Applications/Insonnia.app ~/Library/LaunchAgents/it.nunziogianfelice.insonnia.plist "$HOME/Library/Application Support/Insonnia"
 sudo rm /etc/sudoers.d/insonnia
 sudo pmset -a disablesleep 0
 ```

@@ -9,7 +9,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleIdentifier</key><string>io.nunzio.insonnia</string>
+  <key>CFBundleIdentifier</key><string>it.nunziogianfelice.insonnia</string>
   <key>CFBundleName</key><string>Insonnia</string>
   <key>CFBundleExecutable</key><string>Insonnia</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -20,17 +20,20 @@ cat > "$APP/Contents/Info.plist" <<EOF
 EOF
 codesign --force --sign - "$APP"
 
-AGENT="$HOME/Library/LaunchAgents/io.nunzio.insonnia.plist"
+AGENT="$HOME/Library/LaunchAgents/it.nunziogianfelice.insonnia.plist"
 cat > "$AGENT" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key><string>io.nunzio.insonnia</string>
+  <key>Label</key><string>it.nunziogianfelice.insonnia</string>
   <key>ProgramArguments</key><array><string>$APP/Contents/MacOS/Insonnia</string></array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><false/>
 </dict></plist>
 EOF
+# Rimuove l'agente con il vecchio identificativo, per non avviare l'app due volte.
 launchctl bootout "gui/$(id -u)/io.nunzio.insonnia" 2>/dev/null || true
+rm -f "$HOME/Library/LaunchAgents/io.nunzio.insonnia.plist"
+launchctl bootout "gui/$(id -u)/it.nunziogianfelice.insonnia" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$AGENT"
 echo "Insonnia avviata: icona a forma di tazza nella barra dei menu."
