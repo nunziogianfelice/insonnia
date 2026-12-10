@@ -19,6 +19,18 @@ A full cup means awake; an empty cup means normal sleep. The interface is in Ita
 
 ## Install
 
+With Homebrew:
+
+```sh
+brew tap nunziogianfelice/tap
+brew trust nunziogianfelice/tap
+brew install --cask insonnia
+```
+
+Or download `Insonnia-<version>.pkg` from [Releases](https://github.com/nunziogianfelice/insonnia/releases). The package is not signed with an Apple Developer ID, so macOS may ask you to confirm before opening it.
+
+From source:
+
 ```sh
 git clone https://github.com/nunziogianfelice/insonnia.git
 cd insonnia
