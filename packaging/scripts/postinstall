@@ -1,0 +1,50 @@
+#!/bin/sh
+# Eseguito da Installer come root dopo aver copiato /Applications/Insonnia.app.
+# Fa per l'utente connesso ciò che fanno build.sh e install-permesso.sh.
+set -eu
+
+APP=/Applications/Insonnia.app
+LABEL=io.nunzio.insonnia
+SUDOERS=/etc/sudoers.d/insonnia
+
+USER_NAME=$(stat -f %Su /dev/console 2>/dev/null || echo "")
+if [ -z "$USER_NAME" ] || [ "$USER_NAME" = root ] || [ "$USER_NAME" = loginwindow ]; then
+  echo "Insonnia: nessun utente connesso, configurazione utente saltata." >&2
+  echo "Accedi con il tuo utente e reinstalla il pacchetto per completare la configurazione." >&2
+  exit 0
+fi
+
+UID_NUM=$(id -u "$USER_NAME")
+HOME_DIR=$(dscl . -read "/Users/$USER_NAME" NFSHomeDirectory | awk '{print $2}')
+
+# 1. Permesso sudo: solo i due comandi pmset, come in install-permesso.sh.
+TMP=$(mktemp)
+trap 'rm -f "$TMP"' EXIT
+printf '%s ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1\n' "$USER_NAME" > "$TMP"
+visudo -cf "$TMP"
+install -m 0440 -o root -g wheel "$TMP" "$SUDOERS"
+
+# 2. LaunchAgent per l'avvio al login.
+AGENTS="$HOME_DIR/Library/LaunchAgents"
+PLIST="$AGENTS/$LABEL.plist"
+mkdir -p "$AGENTS"
+chown "$USER_NAME" "$AGENTS"
+cat > "$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>$LABEL</string>
+  <key>ProgramArguments</key><array><string>$APP/Contents/MacOS/Insonnia</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><false/>
+</dict></plist>
+EOF
+chown "$USER_NAME" "$PLIST"
+chmod 644 "$PLIST"
+
+# 3. Avvio nella sessione dell'utente (al prossimo login se fallisce).
+launchctl asuser "$UID_NUM" launchctl bootout "gui/$UID_NUM/$LABEL" 2>/dev/null || true
+launchctl asuser "$UID_NUM" launchctl bootstrap "gui/$UID_NUM" "$PLIST" \
+  || echo "Insonnia: avvio immediato non riuscito, partirà al prossimo login." >&2
+
+exit 0
